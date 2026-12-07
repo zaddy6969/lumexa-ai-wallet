@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useRouter } from "next/router";
 import { memo } from "react";
 import { useWalletShell } from "./app-shell";
 
@@ -6,6 +7,7 @@ const ACTIONS = [
   { id: "dashboard", label: "Home", icon: "dashboard" },
   { id: "send", label: "Send", icon: "send" },
   { id: "receive", label: "Receive", icon: "receive" },
+  { id: "pay", label: "Lumexa Pay", icon: "portfolio" },
   { id: "swap", label: "Swap", icon: "swap" },
   { id: "bridge", label: "Bridge", icon: "bridge" },
   { id: "activity", label: "Activity", icon: "activity" }
@@ -90,10 +92,12 @@ export function FeatureIcon({ name }) {
 
 function WalletSidebar({ activeView, onSelect, onReceive }) {
   const { closeMobileNav } = useWalletShell();
+  const router = useRouter();
 
   const handleAction = (action) => {
     closeMobileNav();
-    if (action.id === "receive") onReceive?.();
+    if (action.id === "pay") void router.push("/pay");
+    else if (action.id === "receive") onReceive?.();
     else onSelect?.(action.id);
   };
 
