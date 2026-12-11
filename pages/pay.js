@@ -139,7 +139,12 @@ function PaymentRequest({ wallet, router, request }) {
                 placeholder="0x transaction hash"
               />
             </label>
-            <button type="button" className="button button-primary" disabled={busy} onClick={verify}>
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={busy}
+              onClick={verify}
+            >
               {busy ? "Checking…" : "Verify onchain"}
             </button>
             {verified && (
