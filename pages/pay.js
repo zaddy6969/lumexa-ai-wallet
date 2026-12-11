@@ -7,10 +7,12 @@ import AppShell from "../components/app-shell";
 import WalletSidebar from "../components/wallet-sidebar";
 import SendPanel from "../components/send-panel";
 import { useArcWalletSnapshot } from "../lib/use-arc-wallet-snapshot";
+import { useWalletAppState } from "../lib/use-wallet-app-state";
 import { ARC_USDC_ERC20_ADDRESS, arcActiveChain } from "../lib/arc-chain";
 import { assertRecipient, parseTransferAmount } from "../lib/transaction-safety.mjs";
 
 function PaymentRequest({ wallet, router, request }) {
+  const { saveLocalActivity, updateLocalActivityByHash } = useWalletAppState(wallet);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [link, setLink] = useState("");
@@ -78,7 +80,7 @@ function PaymentRequest({ wallet, router, request }) {
     <section className="card send-panel">
       <div className="send-panel-head">
         <div>
-          <span className="send-eyebrow">Stablecoin payments</span>
+          <span className="send-eyebrow">Stablecoin payments · Beta</span>
           <h2>Lumexa Pay</h2>
           <p>Request and receive USDC directly into your wallet.</p>
         </div>
@@ -89,7 +91,9 @@ function PaymentRequest({ wallet, router, request }) {
           <div className="send-panel-section">
             <h3>{request.amount} USDC</h3>
             <p>{request.note || "Payment request"}</p>
-            <p>Recipient: <span style={{ overflowWrap: "anywhere" }}>{request.to}</span></p>
+            <p>
+              Recipient: <span style={{ overflowWrap: "anywhere" }}>{request.to}</span>
+            </p>
             <p>Reference: {request.ref}</p>
             <p>Verify the recipient independently. Payment links are unsigned and can be edited.</p>
             <button className="button button-primary" type="button" onClick={() => setReview(true)}>
@@ -105,25 +109,47 @@ function PaymentRequest({ wallet, router, request }) {
                 args: { recipient: request.to, amount: request.amount }
               }}
               onActivitySaved={(record) => {
+                saveLocalActivity(record);
                 if (record?.txHash) setHash(record.txHash);
+                setVerified("");
+                setMessage("");
+              }}
+              onActivityUpdated={(txHash, patch) => {
+                updateLocalActivityByHash(txHash, patch);
+                if (patch?.txHash) {
+                  setHash(patch.txHash);
+                  setVerified("");
+                  setMessage("");
+                }
               }}
             />
           )}
           <div className="send-panel-section">
             <h3>Verify a payment</h3>
             <label className="send-address-field">
-              <input aria-label="Transaction hash" value={hash} onChange={(e) => {
-                setHash(e.target.value.trim());
-                setVerified("");
-                setMessage("");
-              }} disabled={busy} placeholder="0x transaction hash" />
+              <input
+                aria-label="Transaction hash"
+                value={hash}
+                onChange={(e) => {
+                  setHash(e.target.value.trim());
+                  setVerified("");
+                  setMessage("");
+                }}
+                disabled={busy}
+                placeholder="0x transaction hash"
+              />
             </label>
             <button type="button" className="button button-primary" disabled={busy} onClick={verify}>
               {busy ? "Checking…" : "Verify onchain"}
             </button>
             {verified && (
-              <a href={arcActiveChain.blockExplorers.default.url + "/tx/" + verified}
-                target="_blank" rel="noreferrer">View verified transfer</a>
+              <a
+                href={arcActiveChain.blockExplorers.default.url + "/tx/" + verified}
+                target="_blank"
+                rel="noreferrer"
+              >
+                View verified transfer
+              </a>
             )}
           </div>
           <button className="button" type="button" onClick={() => void router.push("/pay")}>
@@ -136,13 +162,28 @@ function PaymentRequest({ wallet, router, request }) {
           {!wallet.isSignedIn && <p>Connect your wallet to create a request.</p>}
           <label>Amount (USDC)</label>
           <label className="send-amount-field">
-            <input aria-label="Amount in USDC" inputMode="decimal" required value={amount}
-              onChange={(e) => { setAmount(e.target.value); setLink(""); }} />
+            <input
+              aria-label="Amount in USDC"
+              inputMode="decimal"
+              required
+              value={amount}
+              onChange={(e) => {
+                setAmount(e.target.value);
+                setLink("");
+              }}
+            />
           </label>
           <label>Description (optional, public in link)</label>
           <label className="send-address-field">
-            <input aria-label="Payment description" maxLength={120} value={note}
-              onChange={(e) => { setNote(e.target.value); setLink(""); }} />
+            <input
+              aria-label="Payment description"
+              maxLength={120}
+              value={note}
+              onChange={(e) => {
+                setNote(e.target.value);
+                setLink("");
+              }}
+            />
           </label>
           <button className="button button-primary" disabled={!wallet.isSignedIn} type="submit">
             Generate payment link
@@ -155,14 +196,20 @@ function PaymentRequest({ wallet, router, request }) {
               <label className="send-address-field">
                 <input aria-label="Payment link" readOnly value={link} />
               </label>
-              <button type="button" className="button button-primary" onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(link);
-                  setMessage("Payment link copied.");
-                } catch {
-                  setMessage("Select and copy the link manually.");
-                }
-              }}>Copy link</button>
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(link);
+                    setMessage("Payment link copied.");
+                  } catch {
+                    setMessage("Select and copy the link manually.");
+                  }
+                }}
+              >
+                Copy link
+              </button>
               <a href={link}>Open payment request</a>
             </div>
           )}
@@ -181,9 +228,14 @@ export default function PayPage() {
   let invalid = false;
   if (router.isReady && Object.keys(query).length) {
     try {
-      if (typeof query.to !== "string" || typeof query.amount !== "string" ||
-        typeof query.ref !== "string" || !/^[a-f0-9-]{36}$/i.test(query.ref) ||
-        query.chain !== String(arcActiveChain.id)) throw new Error("Invalid request.");
+      if (
+        typeof query.to !== "string" ||
+        typeof query.amount !== "string" ||
+        typeof query.ref !== "string" ||
+        !/^[a-f0-9-]{36}$/i.test(query.ref) ||
+        query.chain !== String(arcActiveChain.id)
+      )
+        throw new Error("Invalid request.");
       assertRecipient(query.to);
       request = {
         to: query.to,
@@ -197,23 +249,35 @@ export default function PayPage() {
   }
   return (
     <>
-      <Head><title>Lumexa Pay | USDC payments</title></Head>
+      <Head>
+        <title>Lumexa Pay | USDC payments</title>
+      </Head>
       <AppShell walletSnapshot={wallet} onOpenAssistant={() => void router.push("/assistant")}>
         <div className="wallet-workspace">
-          <WalletSidebar activeView="pay" onSelect={(view) =>
-            void router.push(view === "dashboard" ? "/" : "/" + view)}
-            onReceive={() => void router.push("/receive")} />
+          <WalletSidebar
+            activeView="pay"
+            onSelect={(view) => void router.push(view === "dashboard" ? "/" : "/" + view)}
+            onReceive={() => void router.push("/receive")}
+          />
           <div className="wallet-main" id="wallet-content">
-            {!router.isReady ? <p>Loading payment request…</p> : invalid ?
-              <section className="card send-panel"><h2>Invalid payment request</h2>
+            {!router.isReady ? (
+              <p>Loading payment request…</p>
+            ) : invalid ? (
+              <section className="card send-panel">
+                <h2>Invalid payment request</h2>
                 <p>The recipient, amount or network is invalid.</p>
                 <button type="button" className="button" onClick={() => void router.push("/pay")}>
                   Create request
                 </button>
-              </section> :
-              <PaymentRequest key={String(wallet.address) + (request?.ref || "") +
-                (request?.to || "") + (request?.amount || "")}
-                wallet={wallet} router={router} request={request} />}
+              </section>
+            ) : (
+              <PaymentRequest
+                key={JSON.stringify([wallet.address, request?.ref, request?.to, request?.amount])}
+                wallet={wallet}
+                router={router}
+                request={request}
+              />
+            )}
           </div>
         </div>
       </AppShell>
