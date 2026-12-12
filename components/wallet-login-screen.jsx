@@ -77,6 +77,9 @@ export default function WalletLoginScreen({ providerError = "", providerUnavaila
             <Link className="button button-secondary" href="/assistant">
               Meet your AI assistant <span>↗</span>
             </Link>
+            <Link className="button button-secondary" href="/pay">
+              Lumexa Pay <span>↗</span>
+            </Link>
             <span>Built on Arc · Powered by USDC</span>
           </div>
           <div className="login-feature-grid">

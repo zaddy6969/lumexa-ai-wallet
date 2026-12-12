@@ -42,6 +42,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lumexa-aiwallet.ve
 const VIEW_ROUTES = {
   dashboard: "/",
   send: "/send",
+  pay: "/pay",
   swap: "/swap",
   bridge: "/bridge",
   activity: "/activity",
