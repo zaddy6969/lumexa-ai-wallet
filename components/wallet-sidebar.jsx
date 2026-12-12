@@ -8,6 +8,7 @@ const ACTIONS = [
   { id: "send", label: "Send", icon: "send" },
   { id: "receive", label: "Receive", icon: "receive" },
   { id: "pay", label: "Lumexa Pay", icon: "portfolio" },
+  { id: "gasless", label: "Gasless", icon: "gasless" },
   { id: "swap", label: "Swap", icon: "swap" },
   { id: "bridge", label: "Bridge", icon: "bridge" },
   { id: "activity", label: "Activity", icon: "activity" }
@@ -25,6 +26,12 @@ export function FeatureIcon({ name }) {
   };
 
   switch (name) {
+    case "gasless":
+      return (
+        <svg {...commonProps}>
+          <path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z" />
+        </svg>
+      );
     case "receive":
       return (
         <svg {...commonProps}>
@@ -96,7 +103,7 @@ function WalletSidebar({ activeView, onSelect, onReceive }) {
 
   const handleAction = (action) => {
     closeMobileNav();
-    if (action.id === "pay") void router.push("/pay");
+    if (action.id === "pay" || action.id === "gasless") void router.push("/" + action.id);
     else if (action.id === "receive") onReceive?.();
     else onSelect?.(action.id);
   };

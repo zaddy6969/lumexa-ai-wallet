@@ -117,6 +117,12 @@ const WalletDashboard = memo(function WalletDashboard({
       label: "Lumexa Pay",
       icon: "portfolio",
       click: () => onSelectView?.("pay")
+    },
+    {
+      id: "gasless",
+      label: "Gasless",
+      icon: "gasless",
+      click: () => onSelectView?.("gasless")
     }
   ];
 
@@ -178,12 +184,7 @@ const WalletDashboard = memo(function WalletDashboard({
 
       <div className="action-grid">
         {actions.map((action) => (
-          <button
-            key={action.id}
-            type="button"
-            className={action.id === "pay" ? "action-card is-pay" : "action-card"}
-            onClick={action.click}
-          >
+          <button key={action.id} type="button" className="action-card" onClick={action.click}>
             <span className="action-icon">
               <FeatureIcon name={action.icon} />
             </span>
