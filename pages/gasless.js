@@ -97,7 +97,9 @@ function GaslessTransfer({ wallet, initialTo, initialAmount }) {
       const auth = validateAuthorization(review.authorization, Math.floor(Date.now() / 1000));
       const provider = await connector.getProvider();
       await assertWalletIdentity(provider, auth.from, arcActiveChain.id);
-      const browser = new BrowserProvider(guardedWalletProvider(provider, auth.from, [arcActiveChain.id]));
+      const browser = new BrowserProvider(
+        guardedWalletProvider(provider, auth.from, [arcActiveChain.id])
+      );
       const signer = await browser.getSigner(auth.from);
       const signature = await signer.signTypedData(review.domain, AUTHORIZATION_TYPES, auth);
       signed = true;
@@ -256,7 +258,11 @@ function GaslessTransfer({ wallet, initialTo, initialAmount }) {
       )}
       {hash && (
         <div className="send-panel-section">
-          <a href={arcActiveChain.blockExplorers.default.url + "/tx/" + hash} target="_blank" rel="noreferrer">
+          <a
+            href={arcActiveChain.blockExplorers.default.url + "/tx/" + hash}
+            target="_blank"
+            rel="noreferrer"
+          >
             View transaction on explorer
           </a>
           <button className="button button-secondary" disabled={busy} onClick={checkReceipt}>

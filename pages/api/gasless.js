@@ -73,7 +73,9 @@ export default async function handler(req, res) {
   const body = req.body || {};
   const sender = body.action === "quote" ? body.from : body.authorization?.from;
   if (!eligibleSender(sender, process.env.GASLESS_RELAY_ALLOWLIST))
-    return res.status(403).json({ error: "This wallet is not eligible for the sponsorship pilot." });
+    return res
+      .status(403)
+      .json({ error: "This wallet is not eligible for the sponsorship pilot." });
 
   let provider;
   try {
@@ -110,8 +112,10 @@ export default async function handler(req, res) {
     if (body.action !== "submit")
       return res.status(400).json({ error: "Unknown gasless request." });
     const auth = validateAuthorization(body.authorization, now);
-    if (verifyTypedData(domain, AUTHORIZATION_TYPES, auth, body.signature).toLowerCase() !==
-      auth.from.toLowerCase())
+    if (
+      verifyTypedData(domain, AUTHORIZATION_TYPES, auth, body.signature).toLowerCase() !==
+      auth.from.toLowerCase()
+    )
       return res.status(400).json({ error: "Authorization signature does not match the sender." });
     if (await token.authorizationState(auth.from, auth.nonce))
       return res.status(409).json({ error: "Authorization already used. Check wallet activity." });
@@ -140,7 +144,8 @@ export default async function handler(req, res) {
     return res.status(202).json({ hash: tx.hash });
   } catch {
     return res.status(503).json({
-      error: "Sponsorship could not be completed. Check Activity before requesting another transfer."
+      error:
+        "Sponsorship could not be completed. Check Activity before requesting another transfer."
     });
   } finally {
     provider?.destroy();
