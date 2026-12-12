@@ -1,4 +1,5 @@
 import Head from "next/head";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
@@ -99,6 +100,12 @@ function PaymentRequest({ wallet, router, request }) {
             <button className="button button-primary" type="button" onClick={() => setReview(true)}>
               Review payment
             </button>
+            <Link
+              href={{ pathname: "/gasless", query: { to: request.to, amount: request.amount } }}
+              className="button button-secondary"
+            >
+              Check sponsored payment
+            </Link>
           </div>
           {review && (
             <SendPanel

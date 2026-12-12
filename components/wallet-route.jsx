@@ -43,6 +43,7 @@ const VIEW_ROUTES = {
   dashboard: "/",
   send: "/send",
   pay: "/pay",
+  gasless: "/gasless",
   swap: "/swap",
   bridge: "/bridge",
   activity: "/activity",

@@ -827,7 +827,7 @@ select {
 .action-grid {
   margin: 16px 0 26px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -3823,9 +3823,6 @@ select {
     grid-template-columns: 1fr 1fr;
   }
 
-  .action-grid .is-pay {
-    grid-column: 1 / -1;
-  }
 
   .network-balance-grid {
     grid-template-columns: 1fr;
@@ -4518,7 +4515,7 @@ body {
 .action-grid {
   margin: 14px 0 16px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -5083,9 +5080,6 @@ body {
     grid-template-columns: 1fr 1fr;
   }
 
-  .action-grid .is-pay {
-    grid-column: 1 / -1;
-  }
 
   .network-balance-grid {
     grid-template-columns: 1fr;
@@ -5325,4 +5319,10 @@ body {
 .legal-card li {
   margin: 0.75rem 0;
   line-height: 1.65;
+}
+
+@media (min-width: 641px) and (max-width: 1120px) {
+  .action-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

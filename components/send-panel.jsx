@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useAgentTransaction } from "../lib/use-agent-transaction";
 import { BrowserProvider, Contract, formatUnits, parseUnits } from "ethers";
 import { useMemo, useRef, useState } from "react";
@@ -593,6 +594,10 @@ export default function SendUsdcPanel({
           </>
         )}
       </div>
+
+      <Link href="/gasless" className="button button-secondary">
+        Check gasless transfer availability
+      </Link>
 
       <div className="send-panel-footnote">
         <span>✓ Self-custodial</span>
