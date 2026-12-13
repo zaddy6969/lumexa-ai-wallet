@@ -1,116 +1,95 @@
 import { ConnectButton } from "@rainbow-me/rainbowkit";
-import Image from "next/image";
 import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/router";
+import { ThemeToggle } from "./theme-provider";
 import NetworkSwitcher from "./network-switcher";
+import { FeatureIcon as Icon } from "./wallet-sidebar";
+import { usePreparedWalletAction } from "./prepared-wallet-action-provider";
 
-function shortAddress(address) {
-  if (!address) return "";
-  return `${address.slice(0, 6)}…${address.slice(-4)}`;
-}
+const navigation = [
+  ["/", "wallet", "Wallet"],
+  ["/pay", "portfolio", "Lumexa Pay"],
+  ["/activity", "activity", "Activity"],
+  ["/assistant", "ai", "AI Assistant"]
+];
 
-function ThemeIcon({ theme }) {
-  return theme === "dark" ? (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-    </svg>
-  ) : (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M20.5 14.4A8.2 8.2 0 0 1 9.6 3.5 8.4 8.4 0 1 0 20.5 14.4Z" />
-    </svg>
+export function Connect({ children = "Connect wallet", className = "button button-primary" }) {
+  return (
+    <ConnectButton.Custom>
+      {({ mounted, openConnectModal }) => (
+        <button
+          type="button"
+          className={className}
+          disabled={!mounted || !openConnectModal}
+          onClick={openConnectModal}
+        >
+          {children}
+        </button>
+      )}
+    </ConnectButton.Custom>
   );
 }
 
-export default function AppNav({
-  walletSnapshot,
-  theme = "light",
-  mobileNavOpen = false,
-  onToggleMobileNav,
-  onToggleTheme,
-  onOpenAssistant
-}) {
-  const isConnected = Boolean(walletSnapshot?.isSignedIn && walletSnapshot?.address);
-
+export default function AppNav({ walletSnapshot: wallet }) {
+  const { pathname } = useRouter();
+  const { clearPreparedAction } = usePreparedWalletAction();
+  const clear = () => clearPreparedAction();
   return (
-    <header className="topbar">
-      <div className="topbar-inner">
-        <Link href="/" className="brand" aria-label="Lumexa wallet home">
-          <span className="brand-mark">
-            <Image
-              src="/lumexa-wallet-mark.png"
-              alt=""
-              width={40}
-              height={40}
-              sizes="40px"
-              priority
-            />
-          </span>
-          <span className="brand-copy">
-            <strong>Lumexa</strong>
-            <small>AI Wallet</small>
-          </span>
+    <header className="lx-header">
+      <div className="lx-bar">
+        <Link href="/" onClick={clear} className="lx-brand" aria-label="Lumexa wallet home">
+          <Image src="/lumexa-wallet-mark.png" alt="" width={38} height={38} priority unoptimized />
+          Lumexa
         </Link>
-
-        <div className="topbar-controls">
+        <nav aria-label="Wallet navigation" className="lx-nav">
+          {navigation.map(([href, icon, name]) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={clear}
+              aria-current={
+                pathname === href ||
+                (href === "/" && !navigation.some(([route]) => route === pathname))
+                  ? "page"
+                  : undefined
+              }
+            >
+              <Icon name={icon} />
+              {name}
+            </Link>
+          ))}
+        </nav>
+        <div className="lx-controls">
           <NetworkSwitcher compact />
-          <button
-            type="button"
-            className="icon-button"
-            onClick={onToggleTheme}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          >
-            <ThemeIcon theme={theme} />
-          </button>
-          <button type="button" className="assistant-button" onClick={onOpenAssistant}>
-            <span aria-hidden="true">✦</span>
-            <b>Ask Lumexa</b>
-          </button>
-          {isConnected ? (
-            <div className="account-menu">
-              <span className="account-avatar" aria-hidden="true">
-                <Image src="/lumexa-wallet-mark.png" alt="" width={26} height={26} sizes="26px" />
-              </span>
-              <span className="account-copy">
-                <strong>{shortAddress(walletSnapshot.address)}</strong>
-                <small>{walletSnapshot?.activeChainName || "Connected"}</small>
-              </span>
+          <ThemeToggle />
+          {wallet.isSignedIn ? (
+            <div className="lx-account">
+              <ConnectButton.Custom>
+                {({ openAccountModal }) => (
+                  <button type="button" onClick={openAccountModal} aria-label="Wallet account">
+                    {wallet.address.slice(0, 5)}…{wallet.address.slice(-4)}
+                  </button>
+                )}
+              </ConnectButton.Custom>
               <button
                 type="button"
-                onClick={walletSnapshot.disconnectWallet}
-                title="Disconnect wallet"
                 aria-label="Disconnect wallet"
+                title="Disconnect wallet"
+                onClick={() => {
+                  clear();
+                  wallet.disconnectWallet();
+                }}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M9 12h9" />
-                </svg>
+                <Icon name="exit" />
               </button>
             </div>
           ) : (
-            <ConnectButton.Custom>
-              {({ mounted, openConnectModal }) => (
-                <button
-                  className="button button-primary nav-connect"
-                  type="button"
-                  disabled={!mounted}
-                  onClick={openConnectModal}
-                >
-                  Connect wallet
-                </button>
-              )}
-            </ConnectButton.Custom>
+            <Connect className="lx-connect">
+              <Icon name="wallet" />
+              Connect wallet
+            </Connect>
           )}
-          <button
-            type="button"
-            className="mobile-menu-button"
-            aria-label={mobileNavOpen ? "Close wallet navigation" : "Open wallet navigation"}
-            aria-expanded={mobileNavOpen}
-            onClick={onToggleMobileNav}
-          >
-            <span aria-hidden="true" />
-            <span aria-hidden="true" />
-            <span aria-hidden="true" />
-          </button>
         </div>
       </div>
     </header>

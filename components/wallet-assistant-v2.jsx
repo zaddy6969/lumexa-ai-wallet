@@ -105,7 +105,10 @@ export default function WalletAssistantV2({
     } catch {}
   }, [messages, scope]);
   useEffect(() => {
-    thread.current?.scrollTo({ top: thread.current.scrollHeight, behavior: "smooth" });
+    thread.current?.scrollTo({
+      top: messages.length || loading || pending ? thread.current.scrollHeight : 0,
+      behavior: "smooth"
+    });
   }, [messages, loading, pending]);
 
   function addMessage(role, content, model) {
@@ -319,7 +322,7 @@ export default function WalletAssistantV2({
         <header className="agent-chat-header">
           <div>
             <span className="eyebrow">LUMEXA AI</span>
-            <h2>Let’s make your next move.</h2>
+            <h2>AI Assistant</h2>
           </div>
           <button
             type="button"
@@ -330,6 +333,7 @@ export default function WalletAssistantV2({
               setPending(null);
               setTransaction({});
               setError("");
+              setQuestion("");
             }}
           >
             New chat <span aria-hidden="true">＋</span>
@@ -338,7 +342,7 @@ export default function WalletAssistantV2({
         {!enabled ? (
           <div className="agent-consent">
             <div>
-              <strong>A real conversation, connected to your wallet.</strong>
+              <strong>Enable optional AI chat</strong>
               <p>
                 AI chat sends your messages, recent conversation, balances and activity summary to
                 Groq, which runs the AI model. Addresses you type are included. Never share recovery
@@ -367,7 +371,7 @@ export default function WalletAssistantV2({
           {!messages.length ? (
             <div className="agent-empty">
               <span className="agent-empty-icon">✦</span>
-              <h3>Your words. Your wallet.</h3>
+              <h3>How can I help?</h3>
               <p>
                 Ask a question or tell Lumexa what you want to do. Every transaction starts with a
                 review.
@@ -398,7 +402,7 @@ export default function WalletAssistantV2({
                   >
                     <FeatureIcon name={p.icon} />
                     <strong>{p.title}</strong>
-                    <span>↗</span>
+                    <FeatureIcon name="send" />
                   </button>
                 ))}
               </div>

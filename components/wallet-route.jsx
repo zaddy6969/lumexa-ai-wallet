@@ -7,11 +7,11 @@ import { ARC_NETWORK_MODE, MULTICHAIN_WALLET_CHAINS, arcTestnet } from "../lib/a
 import { useArcWalletSnapshot } from "../lib/use-arc-wallet-snapshot";
 import { useWalletAppState } from "../lib/use-wallet-app-state";
 import { switchWalletNetwork } from "../lib/wallet-network";
+import { Connect } from "./app-nav";
+import { FeatureIcon as Icon } from "./wallet-sidebar";
 import AppShell from "./app-shell";
 import { usePreparedWalletAction } from "./prepared-wallet-action-provider";
 import TransactionNotice from "./transaction-notice";
-import WalletLoginScreen from "./wallet-login-screen";
-import WalletSidebar from "./wallet-sidebar";
 
 function PanelLoading() {
   return (
@@ -90,13 +90,20 @@ function ConnectedWalletExperience({ initialView, initialReceiveOpen, walletSnap
   } = useWalletAppState(walletSnapshot);
   const { connector } = useAccount();
   const { switchChainAsync } = useSwitchChain();
-  const { preparedAction, prepareAction, clearPreparedAction } = usePreparedWalletAction();
+  const { preparedAction, prepareAction, clearPreparedAction, draft, setDraft } =
+    usePreparedWalletAction();
   const [receiveOpen, setReceiveOpen] = useState(Boolean(initialReceiveOpen));
-  const [assistantPrompt, setAssistantPrompt] = useState(null);
+  const [initialDraft] = useState(draft);
+  useEffect(() => {
+    if (initialDraft) setDraft(null);
+  }, [initialDraft, setDraft]);
+  const [assistantPrompt, setAssistantPrompt] = useState(
+    initialDraft?.kind === "agent" ? initialDraft : null
+  );
 
   useEffect(() => {
     const legacyView = String(window.location.hash || "").replace(/^#/, "");
-    if (!legacyView) return;
+    if (!legacyView || legacyView === "wallet-content") return;
     const normalized = normalizeWalletView(legacyView);
     void router
       .replace(normalized === "receive" ? "/receive" : VIEW_ROUTES[normalized])
@@ -110,18 +117,20 @@ function ConnectedWalletExperience({ initialView, initialReceiveOpen, walletSnap
       const view = normalizeWalletView(requestedView);
       clearPreparedAction();
       if (view === "receive") {
+        if (!walletSnapshot.isSignedIn) return void router.push("/receive");
         setReceiveOpen(true);
         return;
       }
       void router.push(VIEW_ROUTES[view]);
     },
-    [clearPreparedAction, router]
+    [clearPreparedAction, router, walletSnapshot.isSignedIn]
   );
 
   const openPreparedView = useCallback(
     (requestedView, action) => {
       const view = normalizeWalletView(requestedView);
       if (view === "receive") {
+        if (!walletSnapshot.isSignedIn) return void router.push("/receive");
         setReceiveOpen(true);
         return;
       }
@@ -131,7 +140,7 @@ function ConnectedWalletExperience({ initialView, initialReceiveOpen, walletSnap
       prepareAction(action);
       void router.push(VIEW_ROUTES[view]);
     },
-    [prepareAction, router]
+    [prepareAction, router, walletSnapshot.isSignedIn]
   );
 
   const handleCopilotAction = useCallback(
@@ -169,79 +178,106 @@ function ConnectedWalletExperience({ initialView, initialReceiveOpen, walletSnap
           ? preparedAction
           : null;
 
+  const gated = initialReceiveOpen ? "receive" : activeView;
+  if (!walletSnapshot.isSignedIn && ["receive", "send", "swap", "bridge"].includes(gated)) {
+    const [title, detail] = {
+      send: ["Send USDC", "Choose a recipient and review the network fee before signing."],
+      receive: [
+        "Receive on " + arcTestnet.name,
+        "Connect to show your address, share a QR code or request a specific amount."
+      ],
+      swap: ["Swap tokens", "Connect to get a quote and check the minimum amount you’ll receive."],
+      bridge: [
+        "Bridge USDC",
+        "Connect to choose the source and destination networks and review fees."
+      ]
+    }[gated];
+    return (
+      <AppShell walletSnapshot={walletSnapshot}>
+        <section className="lx-gate">
+          <Icon name={gated} />
+          <h1>{title}</h1>
+          <p>{detail}</p>
+          <Connect />
+          <small>Never enter your seed phrase or private key.</small>
+        </section>
+      </AppShell>
+    );
+  }
   return (
-    <AppShell
-      walletSnapshot={walletSnapshot}
-      onOpenAssistant={() => void router.push(VIEW_ROUTES.agent)}
-    >
-      <div className="wallet-workspace">
-        <WalletSidebar
-          activeView={activeView}
-          onSelect={selectView}
-          onReceive={() => setReceiveOpen(true)}
+    <AppShell walletSnapshot={walletSnapshot}>
+      {activeView === "dashboard" ? (
+        <WalletDashboard
+          walletSnapshot={walletSnapshot}
+          activityItems={mergedActivity}
+          activityStatus={liveActivityStatus}
+          onDraft={(kind, text) => {
+            setDraft({
+              kind,
+              text,
+              owner: walletSnapshot.rawAddress || undefined,
+              id: String(Date.now())
+            });
+            selectView(kind);
+          }}
+          onSelectView={selectView}
+          onReceive={() =>
+            walletSnapshot.isSignedIn ? setReceiveOpen(true) : void router.push("/receive")
+          }
         />
-        <div className="wallet-main" id="wallet-content">
-          {activeView === "dashboard" ? (
-            <WalletDashboard
-              walletSnapshot={walletSnapshot}
-              activityItems={mergedActivity}
-              onSelectView={selectView}
-              onReceive={() => setReceiveOpen(true)}
-            />
-          ) : activeView === "agent" ? (
-            <AiAgentWorkspace
-              walletSnapshot={walletSnapshot}
-              activityItems={mergedActivity}
-              activityStatus={liveActivityStatus}
-              initialPrompt={assistantPrompt}
-              onWalletAction={handleCopilotAction}
-              onActivitySaved={saveLocalActivity}
-              onActivityUpdated={updateLocalActivityByHash}
-            />
-          ) : activeView === "activity" ? (
-            <TransactionActivity
-              walletSnapshot={walletSnapshot}
-              items={mergedActivity}
-              liveStatus={liveActivityStatus}
-              liveError={liveActivityError}
-              onRefresh={refreshActivity}
-            />
-          ) : activeView === "swap" ? (
-            <>
-              <TransactionNotice mode="swap" walletSnapshot={walletSnapshot} />
-              <SwapPanel
-                key={actionForView?.id || "swap"}
-                walletSnapshot={walletSnapshot}
-                onActivitySaved={saveLocalActivity}
-                copilotAction={actionForView}
-              />
-            </>
-          ) : activeView === "bridge" ? (
-            <>
-              <TransactionNotice mode="bridge" walletSnapshot={walletSnapshot} />
-              <BridgePanel
-                key={actionForView?.id || "bridge"}
-                walletSnapshot={walletSnapshot}
-                onActivitySaved={saveLocalActivity}
-                copilotAction={actionForView}
-              />
-            </>
-          ) : (
-            <>
-              <TransactionNotice mode="send" walletSnapshot={walletSnapshot} />
-              <SendPanel
-                key={actionForView?.id || "send"}
-                walletSnapshot={walletSnapshot}
-                onActivitySaved={saveLocalActivity}
-                onActivityUpdated={updateLocalActivityByHash}
-                copilotAction={actionForView}
-              />
-            </>
-          )}
-        </div>
-      </div>
+      ) : activeView === "agent" ? (
+        <AiAgentWorkspace
+          walletSnapshot={walletSnapshot}
+          activityItems={mergedActivity}
+          activityStatus={liveActivityStatus}
+          initialPrompt={assistantPrompt}
+          onWalletAction={handleCopilotAction}
+          onActivitySaved={saveLocalActivity}
+          onActivityUpdated={updateLocalActivityByHash}
+        />
+      ) : activeView === "activity" ? (
+        <TransactionActivity
+          walletSnapshot={walletSnapshot}
+          items={mergedActivity}
+          liveStatus={liveActivityStatus}
+          liveError={liveActivityError}
+          onRefresh={refreshActivity}
+        />
+      ) : activeView === "swap" ? (
+        <>
+          <TransactionNotice mode="swap" walletSnapshot={walletSnapshot} />
+          <SwapPanel
+            key={actionForView?.id || "swap"}
+            walletSnapshot={walletSnapshot}
+            onActivitySaved={saveLocalActivity}
+            copilotAction={actionForView}
+          />
+        </>
+      ) : activeView === "bridge" ? (
+        <>
+          <TransactionNotice mode="bridge" walletSnapshot={walletSnapshot} />
+          <BridgePanel
+            key={actionForView?.id || "bridge"}
+            walletSnapshot={walletSnapshot}
+            onActivitySaved={saveLocalActivity}
+            copilotAction={actionForView}
+          />
+        </>
+      ) : (
+        <>
+          <TransactionNotice mode="send" walletSnapshot={walletSnapshot} />
+          <SendPanel
+            key={actionForView?.id || "send"}
+            initialRecipient={initialDraft?.kind === "send" ? initialDraft.text : ""}
+            walletSnapshot={walletSnapshot}
+            onActivitySaved={saveLocalActivity}
+            onActivityUpdated={updateLocalActivityByHash}
+            copilotAction={actionForView}
+          />
+        </>
+      )}
       <ReceiveModal
-        open={receiveOpen}
+        open={receiveOpen && walletSnapshot.isSignedIn}
         onClose={() => {
           setReceiveOpen(false);
           if (router.pathname === "/receive") void router.replace("/");
@@ -266,16 +302,13 @@ export default function WalletRoute({ initialView = "dashboard", initialReceiveO
         <meta name="theme-color" content="#08070c" />
         <link rel="canonical" href={`${SITE_URL}${canonicalPath}`} />
       </Head>
-      {walletSnapshot?.isSignedIn || view === "agent" ? (
-        <ConnectedWalletExperience
-          key={walletSnapshot.address}
-          initialView={view}
-          initialReceiveOpen={initialReceiveOpen}
-          walletSnapshot={walletSnapshot}
-        />
-      ) : (
-        <WalletLoginScreen />
-      )}
+
+      <ConnectedWalletExperience
+        key={walletSnapshot.address}
+        initialView={view}
+        initialReceiveOpen={initialReceiveOpen}
+        walletSnapshot={walletSnapshot}
+      />
     </>
   );
 }

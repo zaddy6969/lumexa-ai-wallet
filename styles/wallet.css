@@ -1,0 +1,1345 @@
+:root,
+[data-wallet-theme="dark"] {
+  --page: #0c0d12;
+  --surface: #15161e;
+  --surface-subtle: #1b1c26;
+  --surface-raised: #20222e;
+  --line: #292b37;
+  --line-strong: #3c3e50;
+  --text: #f5f6fc;
+  --text-soft: #bec0d1;
+  --text-faint: #999db2;
+  --accent: #7352e9;
+  --accent-hover: #8665f9;
+  --accent-soft: #9271ff20;
+  --accent-text: #b39aff;
+}
+[data-wallet-theme="light"] {
+  --page: #f6f7fb;
+  --text: #171827;
+  --text-soft: #494e67;
+  --text-faint: #666b81;
+  --surface-subtle: #f4f4fa;
+  --line: #e2e4ef;
+  --line-strong: #cbcddd;
+  --accent: #6946dc;
+  --accent-hover: #5830d5;
+  --accent-text: #623ed6;
+  --accent-soft: #efeaff;
+}
+body {
+  font-family: "Inter Variable", system-ui, sans-serif;
+  letter-spacing: -0.014em;
+}
+button {
+  letter-spacing: inherit;
+}
+.lx-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--text);
+  --width: min(1152px, 92%);
+}
+.lx-header {
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
+}
+.lx-bar,
+.lx-nav,
+.lx-controls,
+.lx-brand,
+.lx-nav a,
+.lx-connect,
+.lx-account,
+.lx-account button,
+.lx-back,
+.lx-title,
+.lx-title span,
+.lx-summary div,
+.lx-summary button,
+.lx-actions button,
+.lx-ai header,
+.lx-ai button,
+.lx-ai form,
+.lx-tools :is(a, button),
+.lx-asset > div,
+.lx-tabs,
+.lx-data,
+.lx-people,
+.lx-people > div,
+.lx-bill div,
+.lx-search,
+.lx-book header,
+.lx-book article div,
+.lx-book button {
+  display: flex;
+  align-items: center;
+}
+.lx-bar,
+.lx-main,
+.lx-shell .site-footer {
+  width: var(--width);
+  margin-inline: auto;
+}
+.lx-bar {
+  height: 80px;
+  gap: clamp(22px, 4vw, 68px);
+}
+.lx-brand {
+  font-size: 23px;
+  font-weight: 720;
+  letter-spacing: -0.055em;
+  gap: 9px;
+}
+.lx-brand img {
+  object-fit: contain;
+}
+.lx-nav {
+  height: 100%;
+  gap: clamp(18px, 2.3vw, 36px);
+}
+.lx-nav a {
+  gap: 8px;
+  position: relative;
+  font-size: 14px;
+  color: var(--text-faint);
+  font-weight: 540;
+  height: 100%;
+  white-space: nowrap;
+}
+.lx-nav a[aria-current],
+.lx-nav a:hover,
+.lx-tabs [aria-pressed="true"],
+.lx-tabs [aria-current] {
+  color: var(--text);
+}
+.lx-nav a[aria-current]:after,
+.lx-tabs [aria-pressed="true"]:after,
+.lx-tabs [aria-current]:after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #966dff;
+  border-radius: 3px;
+}
+.lx-nav svg {
+  width: 18px;
+}
+.lx-nav a[aria-current] svg,
+.lx-nav a:last-child svg {
+  color: var(--accent-text);
+}
+.lx-controls {
+  gap: 10px;
+  margin-left: auto;
+}
+.lx-controls .network-trigger,
+.lx-controls .icon-button,
+.lx-account {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 42px;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 550;
+}
+.lx-controls .icon-button {
+  width: 42px;
+  color: var(--text-soft);
+}
+.lx-controls :is(.network-trigger, .icon-button):hover,
+.lx-account button:hover {
+  background: var(--surface-subtle);
+}
+.lx-connect {
+  gap: 9px;
+  background: var(--accent);
+  border: 1px solid #ffffff23;
+  color: white;
+  border-radius: 12px;
+  padding: 0 17px;
+  min-height: 42px;
+  font-size: 13px;
+  font-weight: 610;
+  white-space: nowrap;
+}
+.lx-connect:hover {
+  background: var(--accent-hover);
+}
+.lx-connect svg {
+  width: 18px;
+}
+.lx-account button,
+.lx-summary button,
+.lx-ai button,
+.lx-tools button,
+.lx-tabs button,
+.lx-book button:not(.button),
+.lx-inline {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.lx-account button {
+  padding: 9px;
+  border-radius: 10px;
+}
+.lx-back {
+  gap: 8px;
+  color: var(--text-soft);
+  width: fit-content;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+.lx-back:hover,
+.lx-inline,
+.lx-book article button {
+  color: var(--accent-text);
+}
+.lx-main {
+  padding: 32px 0 40px;
+}
+.lx-main:is(
+  [data-route="/send"],
+  [data-route="/swap"],
+  [data-route="/bridge"],
+  [data-route="/gasless"],
+  [data-route="/pay"]
+) {
+  max-width: 740px;
+}
+.lx-shell .site-footer.is-compact {
+  display: flex;
+  margin-top: auto;
+  padding: 19px 0;
+  font-size: 12px;
+}
+.lx-title {
+  justify-content: space-between;
+  margin: 0 0 24px;
+}
+.lx-title h1,
+.lx-gate h1 {
+  font-size: clamp(25px, 2.2vw, 32px);
+  letter-spacing: -0.045em;
+  font-weight: 640;
+  margin: 0;
+}
+.lx-title span {
+  color: var(--text-faint);
+  gap: 9px;
+  font-size: 13px;
+}
+.lx-title span:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.lx-title span[data-connected="true"] {
+  color: var(--success);
+}
+.lx-warning {
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 18px;
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+.lx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.72fr) minmax(336px, 1fr);
+  gap: 22px;
+}
+.lx-card,
+.lx-balance,
+.lx-gate,
+.lx-book {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 22px;
+  min-width: 0;
+}
+.lx-card h2,
+.lx-book h2 {
+  font-size: 19px;
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.lx-balance,
+.lx-ai {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 270px;
+  gap: 18px;
+}
+.lx-balance {
+  isolation: isolate;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 100% 20%, #5848df 0, transparent 43%),
+    radial-gradient(ellipse at 44% 116%, #6c36dc, transparent 62%),
+    linear-gradient(110deg, #211444, #382080 76%, #36219e);
+  color: white;
+  border-color: #ad94ff54;
+  padding: 30px 32px;
+  overflow: hidden;
+}
+.lx-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent 12%, black 65%);
+}
+.lx-summary div {
+  gap: 10px;
+  color: #edeaff;
+  font-size: 15px;
+  font-weight: 510;
+}
+.lx-summary strong {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  font-size: clamp(34px, 3.8vw, 52px);
+  font-weight: 610;
+  line-height: 1.3;
+  letter-spacing: -0.05em;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.lx-summary small {
+  font-size: 19px;
+  font-weight: 540;
+  letter-spacing: -0.02em;
+  color: #e2dafa;
+}
+.lx-mask {
+  letter-spacing: 0.04em;
+}
+.lx-summary button {
+  gap: 7px;
+  font-weight: 500;
+  font-size: 13px;
+  color: #e5dcff;
+}
+.lx-summary button:hover {
+  color: white;
+  text-decoration: underline;
+}
+.lx-summary button span {
+  overflow-wrap: anywhere;
+}
+.lx-summary svg {
+  width: 16px;
+}
+.lx-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.lx-actions button {
+  gap: 10px;
+  justify-content: center;
+  background: #ffffff1a;
+  backdrop-filter: blur(16px);
+  border: 1px solid #ffffff38;
+  border-radius: 13px;
+  height: 49px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lx-actions button:first-child {
+  background: white;
+  color: #332065;
+}
+.lx-actions button:hover {
+  background: #ffffff38;
+}
+.lx-actions button:first-child:hover {
+  background: #eae4ff;
+}
+.lx-ai {
+  padding: 25px 26px;
+  background: radial-gradient(ellipse at 0% -20%, #7948eb24, transparent 75%), var(--surface);
+}
+.lx-ai header {
+  gap: 13px;
+}
+.lx-ai header a {
+  margin-left: auto;
+  color: var(--text-faint);
+  display: flex;
+  padding: 5px;
+}
+.lx-ai header a:hover {
+  color: var(--text);
+}
+.lx-orb {
+  display: block;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 24px #9760fe61,
+    inset 0 0 6px #ffffff96;
+  background:
+    radial-gradient(ellipse 45% 26% at 32% 21%, #fff, transparent 80%),
+    radial-gradient(circle at 68% 78%, #9de6ff, transparent 38%),
+    radial-gradient(circle at 30% 55%, #5d29dc 10%, transparent 65%),
+    conic-gradient(from 55deg, #f8bdff, #7751fd, #3222ad, #916dff, #92edff, #ffbcff);
+}
+.lx-suggestions {
+  display: grid;
+  gap: 3px;
+}
+.lx-suggestions button {
+  gap: 11px;
+  font-size: 14px;
+  color: var(--text-soft);
+  text-align: left;
+  min-height: 33px;
+}
+.lx-suggestions button:hover {
+  color: var(--accent-text);
+}
+.lx-suggestions svg {
+  color: var(--accent-text);
+  width: 17px;
+}
+.lx-ai form {
+  border: 1px solid var(--line-strong);
+  background: var(--page);
+  padding: 7px;
+  border-radius: 15px;
+}
+.lx-ai form:focus-within {
+  border-color: var(--accent-text);
+}
+.lx-ai input {
+  flex: 1;
+  width: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  padding: 0 8px;
+  font-size: 14px;
+}
+.lx-ai input::placeholder,
+.lx-search input::placeholder,
+.lx-book input::placeholder {
+  color: var(--text-faint);
+}
+.lx-ai form button {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  justify-content: center;
+}
+.lx-ai form button:hover {
+  background: var(--accent-hover);
+}
+.lx-tools,
+.lx-holdings {
+  padding: 0 26px 10px;
+}
+.lx-tools h2 {
+  padding: 22px 0 8px;
+}
+.lx-tools :is(a, button) {
+  gap: 14px;
+  width: 100%;
+  height: 70px;
+  text-align: left;
+}
+.lx-tools :is(a, button) + :is(a, button),
+.lx-data + .lx-data,
+.lx-asset + .lx-asset {
+  border-top: 1px solid var(--line);
+}
+.lx-tools :is(a, button) > svg {
+  margin-left: auto;
+  color: var(--text-faint);
+  width: 17px;
+}
+.lx-tools :is(a, button):hover strong,
+.lx-tools :is(a, button):hover > svg {
+  color: var(--accent-text);
+}
+.lx-grid :is(.lx-tools, .lx-holdings) strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 590;
+  letter-spacing: -0.015em;
+}
+.lx-grid :is(.lx-tools, .lx-holdings) small {
+  display: block;
+  color: var(--text-faint);
+  font-size: 12.5px;
+  margin-top: 2px;
+  font-weight: 420;
+}
+.lx-tile,
+.lx-token {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  color: var(--accent-text);
+}
+.lx-split {
+  color: #359eff;
+}
+.lx-gasless {
+  color: #efac45;
+}
+.lx-contacts {
+  color: #34c3a0;
+}
+[data-wallet-theme="light"] .lx-contacts {
+  color: #087d68;
+}
+[data-wallet-theme="light"] .lx-gasless {
+  color: #a66503;
+}
+.lx-tabs {
+  min-height: 68px;
+  gap: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.lx-tabs :is(button, a) {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  position: relative;
+  font-weight: 560;
+  color: var(--text-faint);
+  font-size: 15px;
+}
+.lx-tabs :is(button, a):hover {
+  color: var(--text);
+}
+.lx-tabs .lx-end {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--accent-text);
+}
+.lx-asset {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  min-height: 76px;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+.lx-asset strong {
+  color: var(--text);
+}
+.lx-asset > div {
+  gap: 14px;
+}
+.lx-asset > :last-child {
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.lx-label {
+  min-height: 44px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.lx-token {
+  border-radius: 50%;
+  background: #2875cb;
+  color: white;
+}
+.lx-EURC {
+  background: #1953a1;
+}
+.lx-cirBTC {
+  background: #f39421;
+}
+.lx-ETH {
+  background: #6b7ade;
+}
+.lx-data,
+.lx-bill div,
+.lx-people,
+.lx-book header {
+  justify-content: space-between;
+  gap: 14px;
+}
+.lx-data {
+  min-height: 65px;
+  font-size: 13px;
+}
+.lx-data > span {
+  color: var(--text-soft);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.lx-empty,
+.lx-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+  min-height: 200px;
+  color: var(--text-soft);
+}
+.lx-gate {
+  max-width: 520px;
+  padding: 42px 28px;
+  margin: 5vh auto;
+}
+.lx-gate h1 {
+  color: var(--text);
+}
+.lx-gate p {
+  margin: 0;
+  max-width: 370px;
+}
+.lx-gate > svg,
+.lx-empty > svg,
+.lx-shell .activity-empty > svg {
+  width: 50px;
+  height: 50px;
+  color: var(--accent-text);
+  padding: 12px;
+  background: var(--accent-soft);
+  border-radius: 14px;
+}
+.lx-shell :is(.send-panel, .transaction-panel, .activity-page-card) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(16px, 3vw, 32px);
+  box-shadow: none;
+}
+.lx-shell :is(.send-panel-head, .transaction-page-head, .activity-page-head) h2 {
+  font-size: 27px;
+  letter-spacing: -0.04em;
+}
+.lx-shell :is(.send-panel, .transaction-panel, .activity-page-card) p {
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  color: var(--text-soft);
+}
+.lx-shell .send-panel-section {
+  background: var(--surface-subtle);
+  border-radius: 15px;
+  min-width: 0;
+}
+.lx-shell :is(.send-address-field, .send-amount-field):focus-within {
+  border-color: var(--accent-text);
+}
+.lx-shell .send-section-label strong {
+  font-size: 14px;
+}
+.lx-shell .send-section-label small {
+  font-size: 12px;
+}
+.lx-inline {
+  font-size: 13px;
+  margin-left: auto;
+}
+.lx-search {
+  gap: 12px;
+  margin: 22px 0 16px;
+}
+.lx-search input,
+.lx-book input {
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--page);
+  padding: 12px 14px;
+  width: 100%;
+  font-size: 14px;
+  min-width: 0;
+}
+.lx-search button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.lx-shell .activity-empty {
+  min-height: 240px;
+  gap: 18px;
+  justify-content: center;
+  justify-items: center;
+}
+.lx-book {
+  color: var(--text);
+  padding: 26px;
+  width: min(460px, 92%);
+  max-height: 85dvh;
+  margin: auto;
+  box-shadow: var(--shadow-md);
+}
+.lx-book::backdrop {
+  background: #050411af;
+  backdrop-filter: blur(6px);
+}
+.lx-book p {
+  color: var(--text-soft);
+  font-size: 14px;
+}
+.lx-book p[role="alert"] {
+  color: var(--danger);
+}
+.lx-book form {
+  display: grid;
+  gap: 12px;
+}
+.lx-book article {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  overflow-wrap: anywhere;
+}
+.lx-book article div {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.lx-book code {
+  display: block;
+  color: var(--text-soft);
+  font-size: 13px;
+  margin: 5px 0 13px;
+}
+.lx-book article button {
+  font-size: 13px;
+  gap: 7px;
+}
+.lx-book article button:last-child {
+  margin-left: auto;
+  color: var(--danger);
+}
+.lx-book article svg {
+  width: 15px;
+}
+.lx-shell .send-panel-section:is(form, :has(> h3), :has(> label)) {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.lx-shell .send-panel-section .send-section-label {
+  margin: 0;
+}
+.lx-shell .send-panel-section :is(h3, p) {
+  margin: 0;
+}
+.lx-shell .send-panel-section > label[for] {
+  font-size: 13px;
+  color: var(--text-soft);
+  margin-bottom: -7px;
+}
+.lx-shell form.send-panel-section > .lx-tabs {
+  min-height: 43px;
+  margin-bottom: 4px;
+}
+.lx-people,
+.lx-bill {
+  font-size: 14px;
+}
+.lx-people > div {
+  gap: 10px;
+}
+.lx-people button {
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 18px;
+}
+.lx-people button:last-of-type {
+  order: 2;
+}
+.lx-people output {
+  min-width: 2ch;
+  text-align: center;
+}
+.lx-bill {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  color: var(--text-soft);
+}
+.lx-bill strong {
+  color: var(--text);
+  text-align: right;
+}
+.lx-bill div:last-of-type {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.lx-shell .send-panel-section a:not(.button, .lx-tabs a) {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+.lx-shell .button {
+  font-weight: 590;
+  font-size: 14px;
+  min-height: 44px;
+}
+.lx-shell :is(.button, .lx-ai button, .lx-tabs a, .lx-tools a, .lx-tools button):focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+@media (max-width: 1100px) {
+  .lx-nav a:not(:last-child) svg {
+    display: none;
+  }
+  .lx-actions {
+    gap: 8px;
+  }
+  .lx-actions button {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .lx-balance {
+    padding: 26px 22px;
+  }
+  .lx-card {
+    padding-inline: 20px;
+  }
+  .lx-grid {
+    gap: 16px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(310px, 1fr);
+  }
+  .lx-bar {
+    gap: 26px;
+  }
+  .lx-nav {
+    gap: 20px;
+  }
+  .lx-controls {
+    gap: 7px;
+  }
+  .lx-connect {
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 940px) {
+  .lx-shell {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  .lx-bar {
+    height: 68px;
+  }
+  .lx-nav {
+    position: fixed;
+    z-index: 75;
+    inset: auto 0 0;
+    height: calc(68px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    justify-content: space-evenly;
+    gap: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .lx-nav a {
+    font-size: 12px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 25%;
+  }
+  .lx-nav a[aria-current] {
+    color: var(--accent-text);
+  }
+  .lx-nav a[aria-current]:after {
+    top: -1px;
+    left: 30%;
+    right: 30%;
+    bottom: auto;
+  }
+  .lx-nav a:not(:last-child) svg,
+  .lx-nav a svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+  .lx-nav a:last-child:not([aria-current]) svg {
+    color: inherit;
+  }
+  .lx-actions button {
+    flex-direction: column;
+    height: 65px;
+    gap: 3px;
+  }
+  .lx-summary strong {
+    font-size: 40px;
+  }
+  .lx-asset {
+    grid-template-columns: 1.55fr 1.05fr 1fr;
+    font-size: 12px;
+  }
+  .lx-asset > div {
+    gap: 9px;
+  }
+  .lx-label {
+    font-size: 11px;
+  }
+  .lx-tile,
+  .lx-token {
+    height: 35px;
+    width: 35px;
+  }
+  .lx-tools :is(a, button) {
+    gap: 10px;
+  }
+  .lx-main {
+    padding: 23px 0 28px;
+  }
+  .lx-title {
+    margin-bottom: 17px;
+  }
+}
+@media (max-width: 800px) {
+  .lx-grid {
+    grid-template-columns: 100%;
+    gap: 16px;
+  }
+  .lx-balance {
+    min-height: 230px;
+  }
+  .lx-waves {
+    mask-image: linear-gradient(90deg, transparent 20%, black 90%);
+  }
+  .lx-ai {
+    order: 4;
+    min-height: 0;
+    padding-block: 20px;
+    gap: 12px;
+  }
+  .lx-holdings {
+    order: 3;
+  }
+  .lx-tools {
+    order: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 14px;
+    padding-bottom: 14px;
+  }
+  .lx-tools h2 {
+    grid-column: 1/-1;
+    padding: 17px 0 5px;
+  }
+  .lx-tools :is(a, button) + :is(a, button) {
+    border-top: none;
+  }
+  .lx-tools :is(a, button) {
+    height: auto;
+    min-height: 60px;
+  }
+  .lx-actions button {
+    flex-direction: row;
+    height: 48px;
+  }
+  .lx-main .lx-asset {
+    min-height: 66px;
+  }
+  .lx-asset.lx-label {
+    min-height: 38px;
+  }
+  .lx-shell .site-footer {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .lx-tabs {
+    min-height: 57px;
+  }
+}
+@media (max-width: 610px) {
+  .lx-bar {
+    gap: 6px;
+  }
+  .lx-brand {
+    font-size: 19px;
+    gap: 5px;
+  }
+  .lx-brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .lx-controls .network-trigger,
+  .lx-controls .icon-button,
+  .lx-account,
+  .lx-connect {
+    min-height: 37px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+  .lx-controls .icon-button {
+    width: 34px;
+  }
+  .lx-controls .network-trigger {
+    gap: 6px;
+    padding: 7px 8px;
+    max-width: 130px;
+    font-size: 11px;
+  }
+  .lx-controls .network-trigger .network-dot {
+    height: 6px;
+    width: 6px;
+  }
+  .lx-connect svg {
+    display: none;
+  }
+  .lx-title h1 {
+    font-size: 23px;
+  }
+  .lx-title span {
+    gap: 6px;
+    font-size: 11px;
+  }
+  .lx-title span:before {
+    width: 6px;
+    height: 6px;
+  }
+  .lx-grid {
+    gap: 14px;
+  }
+  .lx-balance,
+  .lx-card {
+    border-radius: 18px;
+    padding-inline: 17px;
+  }
+  .lx-balance {
+    padding-block: 20px;
+    min-height: 220px;
+  }
+  .lx-summary div {
+    font-size: 13px;
+  }
+  .lx-summary strong {
+    font-size: 35px;
+    gap: 7px;
+  }
+  .lx-summary small {
+    font-size: 16px;
+  }
+  .lx-summary button {
+    font-size: 12px;
+  }
+  .lx-actions {
+    gap: 7px;
+  }
+  .lx-actions button {
+    height: 61px;
+    flex-direction: column;
+    gap: 3px;
+    border-radius: 11px;
+    font-size: 12px;
+  }
+  .lx-waves {
+    width: 124%;
+    left: -15%;
+    mask-image: linear-gradient(90deg, transparent 33%, black 87%);
+  }
+  .lx-card h2 {
+    font-size: 17px;
+  }
+  .lx-tools {
+    gap: 8px 9px;
+    padding-bottom: 16px;
+  }
+  .lx-tools :is(a, button) {
+    background: var(--surface-subtle);
+    padding: 9px 8px;
+    border-radius: 12px;
+    gap: 7px;
+    min-height: 51px;
+  }
+  .lx-tools :is(a, button) > svg,
+  .lx-grid .lx-tools small {
+    display: none;
+  }
+  .lx-grid .lx-tools strong {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+  .lx-tile {
+    width: 29px;
+    height: 29px;
+    border-radius: 9px;
+  }
+  .lx-tile svg {
+    width: 17px;
+  }
+  .lx-tabs {
+    gap: 20px;
+  }
+  .lx-tabs :is(a, button) {
+    font-size: 14px;
+  }
+  .lx-tabs .lx-end {
+    font-size: 11px;
+  }
+  .lx-asset {
+    font-size: 11px;
+  }
+  .lx-grid .lx-holdings strong {
+    font-size: 13px;
+  }
+  .lx-grid .lx-holdings small {
+    font-size: 11px;
+  }
+  .lx-nav a {
+    font-size: 11px;
+  }
+  .lx-main :is(input, textarea, .send-address-field input),
+  .lx-book input {
+    font-size: 16px;
+  }
+  .lx-shell .site-footer.is-compact {
+    gap: 12px;
+    flex-direction: column-reverse;
+  }
+  .lx-search {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .lx-shell .send-panel-section {
+    padding: 12px;
+  }
+  .lx-shell .send-section-label {
+    flex-wrap: wrap;
+  }
+  .lx-shell .send-section-label small {
+    font-size: 11px;
+  }
+  .lx-shell .send-amount-field input {
+    font-size: 22px;
+  }
+  .lx-shell .activity-filter-tabs {
+    display: flex;
+    overflow: auto;
+  }
+  .lx-shell .activity-filter-tabs button {
+    flex-shrink: 0;
+  }
+  .lx-people,
+  .lx-bill {
+    font-size: 13px;
+  }
+  .lx-account button {
+    padding-inline: 6px;
+  }
+  .lx-book {
+    padding: 19px;
+  }
+}
+@media (max-width: 465px) {
+  .lx-controls .network-trigger > span:nth-child(2) {
+    max-width: 67px;
+  }
+  .lx-controls {
+    gap: 5px;
+  }
+  .lx-controls .network-trigger {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .lx-controls .network-trigger .network-dot {
+    display: none;
+  }
+  .lx-connect {
+    padding-inline: 9px;
+    font-size: 11.5px;
+  }
+  .lx-account {
+    font-size: 11px;
+  }
+  .lx-account button {
+    padding-inline: 4px;
+  }
+  .lx-tabs {
+    gap: 14px;
+  }
+}
+@media (max-width: 400px) {
+  .lx-brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .lx-tools :is(a, button) {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  .lx-tile {
+    width: 25px;
+    height: 27px;
+  }
+  .lx-card,
+  .lx-balance {
+    padding-inline: 13px;
+  }
+  .lx-grid .lx-tools strong {
+    font-size: 11.5px;
+  }
+  .lx-title h1 {
+    font-size: 21px;
+  }
+  .lx-shell .send-panel-section .lx-tabs a {
+    font-size: 12px;
+  }
+}
+@media (max-width: 355px) {
+  .lx-title span {
+    font-size: 10px;
+  }
+  .lx-title h1 {
+    font-size: 19px;
+  }
+  .lx-asset {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+  .lx-tabs {
+    gap: 11px;
+  }
+  .lx-tabs button {
+    font-size: 13px;
+  }
+  .lx-tabs .lx-end {
+    font-size: 10px;
+  }
+  .lx-tools {
+    gap: 6px;
+  }
+  .lx-grid .lx-tools strong {
+    font-size: 11px;
+  }
+}
+.lx-shell .send-amount-field:has(.send-available-line) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 14px;
+  gap: 8px;
+}
+.lx-shell .send-amount-field > div,
+.lx-shell .send-available-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lx-shell .send-available-line {
+  margin: 0;
+  font-size: 12px;
+}
+.lx-shell .send-available-line button {
+  flex: none;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+}
+.lx-shell .send-panel > a.button {
+  margin-top: 14px;
+  width: 100%;
+  text-align: center;
+  line-height: 1.4;
+  padding-block: 10px;
+}
+.lx-sponsor {
+  display: grid;
+  gap: 10px;
+}
+.lx-shell .lx-sponsor p {
+  margin: 0;
+}
+.lx-shell .agent-studio {
+  min-height: 710px;
+  height: auto;
+}
+.lx-shell .agent-thread {
+  min-height: 300px;
+  flex: 1 1 auto;
+  max-height: 65dvh;
+}
+.lx-shell .agent-empty-icon {
+  display: none;
+}
+.lx-shell .agent-empty {
+  padding: 4px 0;
+}
+.lx-shell .agent-prompts {
+  margin-top: 18px;
+}
+.lx-shell .agent-prompts button svg:last-child {
+  margin-left: auto;
+  width: 15px;
+}
+.lx-shell .agent-prompts button strong {
+  font-size: 13px;
+}
+.lx-shell .agent-consent p,
+.lx-shell .agent-empty > p {
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .lx-shell .agent-chat-header .button {
+    font-size: 12px;
+  }
+  .lx-shell .agent-thread:has(.agent-empty) {
+    max-height: none;
+  }
+  .lx-shell .agent-prompts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lx-shell .agent-prompts button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 6px;
+  }
+  .lx-shell .agent-prompts button svg:last-child {
+    display: none;
+  }
+  .lx-shell .agent-prompts button strong {
+    font-size: 12px;
+  }
+}
+@media (min-width: 376px) and (max-width: 400px) {
+  .lx-brand {
+    font-size: 17px;
+    gap: 4px;
+  }
+  .lx-brand img {
+    width: 26px;
+  }
+  .lx-bar {
+    gap: 3px;
+  }
+  .lx-controls .network-trigger > span:nth-child(2) {
+    max-width: 63px;
+  }
+}

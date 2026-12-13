@@ -2,7 +2,11 @@ import LegalPage from "../components/legal-page";
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" description="How Lumexa AI Wallet handles wallet and AI data.">
+    <LegalPage
+      updated="December 12, 2026"
+      title="Privacy"
+      description="How Lumexa AI Wallet handles wallet and AI data."
+    >
       <section>
         <h2>What Lumexa reads</h2>
         <p>
@@ -34,11 +38,13 @@ export default function PrivacyPage() {
       <section>
         <h2>Storage and transactions</h2>
         <p>
-          Theme and transaction activity may be stored in your browser. AI consent and conversation
-          history are stored for the current browser session, separated by wallet and network. New
-          chat clears the current conversation. Blockchain transactions are public and permanent
-          after you approve and submit them through your wallet. Lumexa does not store AI
-          conversations onchain.
+          Theme and transaction activity may be stored in your browser. Saved contacts stay in
+          browser storage, grouped by wallet and Arc network. Other people with access to your
+          browser may be able to read them. Remove individual contacts in the address book. AI
+          consent and conversation history are stored for the current browser session, separated by
+          wallet and network. New chat clears the current conversation. Blockchain transactions are
+          public and permanent after you approve and submit them through your wallet. Lumexa does
+          not store AI conversations onchain.
         </p>
       </section>
       <section>

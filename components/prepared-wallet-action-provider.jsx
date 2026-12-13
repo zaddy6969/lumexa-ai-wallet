@@ -6,6 +6,7 @@ const PreparedWalletActionContext = createContext(null);
 
 export function PreparedWalletActionProvider({ children }) {
   const { address } = useAccount();
+  const [draft, setDraft] = useState(null);
   const [storedAction, setPreparedActionState] = useState(null);
 
   const preparedAction = storedAction?.owner === address ? storedAction : null;
@@ -30,8 +31,14 @@ export function PreparedWalletActionProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ preparedAction, prepareAction, clearPreparedAction }),
-    [clearPreparedAction, prepareAction, preparedAction]
+    () => ({
+      preparedAction,
+      prepareAction,
+      clearPreparedAction,
+      draft: draft?.owner === address ? draft : null,
+      setDraft
+    }),
+    [clearPreparedAction, prepareAction, preparedAction, draft, address]
   );
 
   return (

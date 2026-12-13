@@ -1,3 +1,4 @@
+import AddressBook from "./address-book";
 import Link from "next/link";
 import { useAgentTransaction } from "../lib/use-agent-transaction";
 import { BrowserProvider, Contract, formatUnits, parseUnits } from "ethers";
@@ -110,6 +111,7 @@ export default function SendUsdcPanel({
   walletSnapshot,
   onActivitySaved,
   onActivityUpdated,
+  initialRecipient = "",
   copilotAction,
   agentController,
   onAgentState
@@ -118,7 +120,10 @@ export default function SendUsdcPanel({
   const chainId = useChainId();
   const { switchChainAsync, isPending: isSwitchingChain } = useSwitchChain();
   const actionLock = useRef(false);
-  const [recipient, setRecipient] = useState(() => initialSendValue(copilotAction, "recipient"));
+  const [book, setBook] = useState(false);
+  const [recipient, setRecipient] = useState(
+    () => initialSendValue(copilotAction, "recipient") || initialRecipient
+  );
   const [amount, setAmount] = useState(() => initialSendValue(copilotAction, "amount"));
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
@@ -403,6 +408,28 @@ export default function SendUsdcPanel({
             <strong>Recipient</strong>
             <small>Arc-compatible wallet address</small>
           </div>
+          {!copilotAction && (
+            <button
+              className="lx-inline"
+              type="button"
+              disabled={busy || Boolean(result?.hash)}
+              onClick={() => setBook(true)}
+            >
+              Address book
+            </button>
+          )}
+          {book && (
+            <AddressBook
+              owner={walletSnapshot.address}
+              initial={recipient}
+              onClose={() => setBook(false)}
+              onPick={(value) => {
+                setRecipient(value);
+                resetReview();
+                setBook(false);
+              }}
+            />
+          )}
         </div>
         <label className={`send-address-field ${recipient && !recipientValid ? "has-error" : ""}`}>
           <input

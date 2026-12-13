@@ -1,3 +1,6 @@
+import { useReadyQuery } from "../lib/use-ready-query";
+import { splitBill } from "../lib/wallet-tools.mjs";
+import { Connect } from "../components/app-nav";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -5,18 +8,20 @@ import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { createPublicClient, http, parseEventLogs, erc20Abi } from "viem";
 import AppShell from "../components/app-shell";
-import WalletSidebar from "../components/wallet-sidebar";
 import SendPanel from "../components/send-panel";
 import { useArcWalletSnapshot } from "../lib/use-arc-wallet-snapshot";
 import { useWalletAppState } from "../lib/use-wallet-app-state";
 import { ARC_USDC_ERC20_ADDRESS, arcActiveChain } from "../lib/arc-chain";
 import { assertRecipient, parseTransferAmount } from "../lib/transaction-safety.mjs";
 
-function PaymentRequest({ wallet, router, request }) {
+function PaymentRequest({ wallet, router, request, split }) {
   const { saveLocalActivity, updateLocalActivityByHash } = useWalletAppState(wallet);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
-  const [link, setLink] = useState("");
+  const [people, setPeople] = useState(2);
+  const bill = splitBill(amount, people);
+  const [created, setLink] = useState(null);
+  const link = created?.owner === wallet.address ? created?.url : "";
   const [hash, setHash] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,7 +31,8 @@ function PaymentRequest({ wallet, router, request }) {
     event.preventDefault();
     try {
       assertRecipient(wallet.address);
-      const value = parseTransferAmount(amount).normalized;
+      if (split && bill.error) throw new Error(bill.error);
+      const value = parseTransferAmount(split ? bill.each : amount).normalized;
       const url = new URL("/pay", window.location.origin);
       url.search = new URLSearchParams({
         to: wallet.address,
@@ -35,7 +41,7 @@ function PaymentRequest({ wallet, router, request }) {
         ref: crypto.randomUUID(),
         note: note.trim().slice(0, 120)
       }).toString();
-      setLink(url.toString());
+      setLink({ url: url.toString(), owner: wallet.address });
       setMessage("");
     } catch (error) {
       setMessage(error.message);
@@ -81,9 +87,13 @@ function PaymentRequest({ wallet, router, request }) {
     <section className="card send-panel">
       <div className="send-panel-head">
         <div>
-          <span className="send-eyebrow">Stablecoin payments · Beta</span>
-          <h2>Lumexa Pay</h2>
-          <p>Request and receive USDC directly into your wallet.</p>
+          <span className="send-eyebrow">USDC payments</span>
+          <h2>{split ? "Split a bill" : "Lumexa Pay"}</h2>
+          <p>
+            {split
+              ? "Include yourself in the count. Share the same request with each guest."
+              : "Create a payment link or QR code to receive USDC."}
+          </p>
         </div>
         <span className="send-network-pill">{arcActiveChain.name}</span>
       </div>
@@ -97,9 +107,17 @@ function PaymentRequest({ wallet, router, request }) {
             </p>
             <p>Reference: {request.ref}</p>
             <p>Verify the recipient independently. Payment links are unsigned and can be edited.</p>
-            <button className="button button-primary" type="button" onClick={() => setReview(true)}>
-              Review payment
-            </button>
+            {wallet.isSignedIn ? (
+              <button
+                className="button button-primary"
+                type="button"
+                onClick={() => setReview(true)}
+              >
+                Review payment
+              </button>
+            ) : (
+              <Connect>Connect to review payment</Connect>
+            )}
             <Link
               href={{ pathname: "/gasless", query: { to: request.to, amount: request.amount } }}
               className="button button-secondary"
@@ -170,38 +188,108 @@ function PaymentRequest({ wallet, router, request }) {
         </>
       ) : (
         <form onSubmit={create} className="send-panel-section">
-          <h3>Create payment request</h3>
-          {!wallet.isSignedIn && <p>Connect your wallet to create a request.</p>}
-          <label>Amount (USDC)</label>
+          <div className="lx-tabs">
+            <Link href="/pay" aria-current={!split ? "page" : undefined}>
+              Request payment
+            </Link>
+            <Link href="/pay?split=1" aria-current={split ? "page" : undefined}>
+              Split a bill
+            </Link>
+          </div>
+          <label htmlFor="bill-amount">{split ? "Bill total" : "Amount"} (USDC)</label>
           <label className="send-amount-field">
             <input
+              id="bill-amount"
+              placeholder="0.00"
               aria-label="Amount in USDC"
               inputMode="decimal"
               required
               value={amount}
               onChange={(e) => {
                 setAmount(e.target.value);
-                setLink("");
+                setLink(null);
+                setMessage("");
               }}
             />
           </label>
-          <label>Description (optional, public in link)</label>
+          {split && (
+            <>
+              <div className="lx-people">
+                <strong>People, including you</strong>
+                <div>
+                  {[-1, 1].map((delta) => (
+                    <button
+                      key={delta}
+                      type="button"
+                      aria-label={delta === 1 ? "Add person" : "Remove person"}
+                      disabled={delta === 1 ? people >= 100 : people <= 2}
+                      onClick={() => {
+                        setPeople(people + delta);
+                        setLink(null);
+                        setMessage("");
+                      }}
+                    >
+                      {delta === 1 ? "+" : "−"}
+                    </button>
+                  ))}
+                  <output>{people}</output>
+                </div>
+              </div>
+              {amount &&
+                (bill.error ? (
+                  <p role="alert">{bill.error}</p>
+                ) : (
+                  <div className="lx-bill" aria-live="polite">
+                    <div>
+                      Each guest pays <strong>{bill.each} USDC</strong>
+                    </div>
+                    <div>
+                      Your share <strong>{bill.owner} USDC</strong>
+                    </div>
+                    <div>
+                      Total to collect <strong>{bill.collect} USDC</strong>
+                    </div>
+                    {bill.owner !== bill.each && (
+                      <small>Your share includes the rounding difference.</small>
+                    )}
+                  </div>
+                ))}
+            </>
+          )}
+          <label htmlFor="payment-note">Description (optional, public in link)</label>
           <label className="send-address-field">
             <input
+              id="payment-note"
+              placeholder="e.g. Dinner"
               aria-label="Payment description"
               maxLength={120}
               value={note}
               onChange={(e) => {
                 setNote(e.target.value);
-                setLink("");
+                setLink(null);
+                setMessage("");
               }}
             />
           </label>
-          <button className="button button-primary" disabled={!wallet.isSignedIn} type="submit">
-            Generate payment link
-          </button>
+          {wallet.isSignedIn ? (
+            <button
+              className="button button-primary"
+              disabled={split && Boolean(bill.error)}
+              type="submit"
+            >
+              {split ? "Generate guest link" : "Generate payment link"}
+            </button>
+          ) : (
+            <Connect>Connect to create a link</Connect>
+          )}
           {link && (
             <div className="send-panel-section">
+              {split && (
+                <small>
+                  Request {bill.each} USDC from each of {people - 1} guests. Check each payment
+                  using its own transaction hash.
+                </small>
+              )}
               <div style={{ background: "white", padding: 12, width: "fit-content" }}>
                 <QRCodeSVG value={link} size={180} />
               </div>
@@ -235,10 +323,12 @@ function PaymentRequest({ wallet, router, request }) {
 export default function PayPage() {
   const router = useRouter();
   const wallet = useArcWalletSnapshot();
+  const ready = useReadyQuery(router);
   const query = router.query;
   let request = null;
   let invalid = false;
-  if (router.isReady && Object.keys(query).length) {
+  const split = query.split === "1" && Object.keys(query).length === 1;
+  if (ready && !split && Object.keys(query).length) {
     try {
       if (
         typeof query.to !== "string" ||
@@ -264,34 +354,26 @@ export default function PayPage() {
       <Head>
         <title>Lumexa Pay | USDC payments</title>
       </Head>
-      <AppShell walletSnapshot={wallet} onOpenAssistant={() => void router.push("/assistant")}>
-        <div className="wallet-workspace">
-          <WalletSidebar
-            activeView="pay"
-            onSelect={(view) => void router.push(view === "dashboard" ? "/" : "/" + view)}
-            onReceive={() => void router.push("/receive")}
+      <AppShell walletSnapshot={wallet}>
+        {!ready ? (
+          <p>Loading payment request…</p>
+        ) : invalid ? (
+          <section className="card send-panel">
+            <h2>Invalid payment request</h2>
+            <p>The recipient, amount or network is invalid.</p>
+            <button type="button" className="button" onClick={() => void router.push("/pay")}>
+              Create request
+            </button>
+          </section>
+        ) : (
+          <PaymentRequest
+            split={split}
+            key={JSON.stringify([split, request ? wallet.address : null, request])}
+            wallet={wallet}
+            router={router}
+            request={request}
           />
-          <div className="wallet-main" id="wallet-content">
-            {!router.isReady ? (
-              <p>Loading payment request…</p>
-            ) : invalid ? (
-              <section className="card send-panel">
-                <h2>Invalid payment request</h2>
-                <p>The recipient, amount or network is invalid.</p>
-                <button type="button" className="button" onClick={() => void router.push("/pay")}>
-                  Create request
-                </button>
-              </section>
-            ) : (
-              <PaymentRequest
-                key={JSON.stringify([wallet.address, request?.ref, request?.to, request?.amount])}
-                wallet={wallet}
-                router={router}
-                request={request}
-              />
-            )}
-          </div>
-        </div>
+        )}
       </AppShell>
     </>
   );

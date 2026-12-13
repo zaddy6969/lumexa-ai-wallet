@@ -1,3 +1,5 @@
+import { activityCsv } from "../lib/wallet-tools.mjs";
+import { Connect } from "./app-nav";
 import { useMemo, useState } from "react";
 import { FeatureIcon } from "./wallet-sidebar";
 
@@ -141,10 +143,43 @@ export default function TransactionActivity({
   const walletAddress = walletSnapshot?.address || "";
   const [activeFilter, setActiveFilter] = useState("all");
 
+  const [search, setSearch] = useState("");
+  function download() {
+    const url = URL.createObjectURL(
+      new Blob([activityCsv(filteredItems)], { type: "text/csv;charset=utf-8" })
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "lumexa-activity-" + new Date().toISOString().slice(0, 10) + ".csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   const filteredItems = useMemo(() => {
-    if (activeFilter === "all") return items;
-    return items.filter((item) => getActivityCategory(item, walletAddress) === activeFilter);
-  }, [activeFilter, items, walletAddress]);
+    const q = search.trim().toLowerCase();
+    return items.filter(
+      (item) =>
+        (activeFilter === "all" || getActivityCategory(item, walletAddress) === activeFilter) &&
+        (!q ||
+          [
+            item.txHash,
+            item.type,
+            item.summary,
+            item.amount,
+            item.status,
+            item.sender,
+            item.receiver,
+            item.from,
+            item.to,
+            item.recipient,
+            item.counterparty,
+            item.chain
+          ].some((v) =>
+            String(v ?? "")
+              .toLowerCase()
+              .includes(q)
+          ))
+    );
+  }, [activeFilter, items, walletAddress, search]);
 
   const counts = useMemo(() => {
     const result = { all: items.length, sent: 0, received: 0, swap: 0, bridge: 0 };
@@ -176,29 +211,59 @@ export default function TransactionActivity({
       </header>
 
       {isSignedIn ? (
-        <div className="activity-filter-tabs" role="tablist" aria-label="Activity filters">
-          {FILTERS.map((filter) => (
+        <>
+          <div className="lx-search">
+            <input
+              aria-label="Search activity"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search address, hash, amount or status"
+            />
             <button
-              key={filter.id}
               type="button"
-              className={activeFilter === filter.id ? "is-active" : ""}
-              onClick={() => setActiveFilter(filter.id)}
+              className="button button-secondary"
+              disabled={!filteredItems.length}
+              onClick={download}
             >
-              {filter.label}
-              <span>{counts[filter.id] || 0}</span>
+              <FeatureIcon name="download" />
+              Export CSV
             </button>
-          ))}
-        </div>
+          </div>
+          <div className="activity-filter-tabs" role="group" aria-label="Activity filters">
+            {FILTERS.map((filter) => (
+              <button
+                key={filter.id}
+                type="button"
+                className={activeFilter === filter.id ? "is-active" : ""}
+                aria-pressed={activeFilter === filter.id}
+                onClick={() => setActiveFilter(filter.id)}
+              >
+                {filter.label}
+                <span>{counts[filter.id] || 0}</span>
+              </button>
+            ))}
+          </div>
+        </>
       ) : null}
 
       {!isSignedIn ? (
         <div className="activity-empty">
-          <strong>Connect a wallet to view activity.</strong>
+          <FeatureIcon name="activity" />
+          <strong>Connect to search and export recent transactions.</strong>
+          <Connect />
         </div>
       ) : liveStatus === "loading" && !items.length ? (
         <div className="activity-empty">
           <strong>Loading wallet activity…</strong>
           <span>Reading recent onchain events.</span>
+        </div>
+      ) : !filteredItems.length && search.trim() ? (
+        <div className="activity-empty">
+          <strong>No matches in this view</strong>
+          <button className="lx-inline" onClick={() => setSearch("")}>
+            Clear search
+          </button>
         </div>
       ) : !filteredItems.length ? (
         <div className="activity-empty">

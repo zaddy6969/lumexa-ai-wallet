@@ -1,3 +1,4 @@
+import { useReadyQuery } from "../lib/use-ready-query";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -7,7 +8,6 @@ import { useRef, useState } from "react";
 import { useAccount } from "wagmi";
 import { createPublicClient, erc20Abi, http, parseEventLogs } from "viem";
 import AppShell from "../components/app-shell";
-import WalletSidebar from "../components/wallet-sidebar";
 import { arcActiveChain, ARC_USDC_ERC20_ADDRESS } from "../lib/arc-chain";
 import {
   AUTHORIZATION_TYPES,
@@ -51,7 +51,8 @@ function GaslessTransfer({ wallet, initialTo, initialAmount }) {
     staleTime: 15000,
     refetchInterval: 30000
   });
-  const enabled = status.data?.enabled === true && status.data?.chainId === arcActiveChain.id;
+  const enabled =
+    !status.isError && status.data?.enabled === true && status.data?.chainId === arcActiveChain.id;
   const connected = wallet.isSignedIn && wallet.chainId === arcActiveChain.id;
 
   async function prepare(event) {
@@ -184,52 +185,70 @@ function GaslessTransfer({ wallet, initialTo, initialAmount }) {
         </div>
         <span className="send-network-pill">{arcActiveChain.name}</span>
       </div>
-      <div className="send-panel-section">
-        <strong>
-          {status.isPending
-            ? "Checking sponsorship…"
-            : enabled
-              ? "Limited sponsorship pilot"
-              : "Sponsorship not active"}
-        </strong>
-        <p>
-          {enabled
-            ? "Available only to approved wallets. Maximum 100 USDC per transfer."
-            : "A funded sponsor and an approved wallet list are required before gasless sends can be enabled."}
-        </p>
-        <p>Never share your private key. No automatic fallback to a fee-paying transaction.</p>
-        {!connected && (
-          <p>Connect your wallet and select {arcActiveChain.name} to request sponsorship.</p>
+      <div className="send-panel-section lx-sponsor" role="status">
+        {status.isPending ? (
+          <strong>Checking sponsorship…</strong>
+        ) : status.isError ? (
+          <>
+            <strong>Unable to check sponsorship</strong>
+            <button
+              type="button"
+              className="button button-secondary"
+              disabled={status.isFetching}
+              onClick={() => status.refetch()}
+            >
+              Check again
+            </button>
+          </>
+        ) : enabled ? (
+          <>
+            <strong>Limited sponsorship pilot</strong>
+            <p>Approved wallets can request up to 100 USDC per transfer.</p>
+            {!connected && (
+              <p>Connect your wallet and select {arcActiveChain.name} to request sponsorship.</p>
+            )}
+          </>
+        ) : (
+          <>
+            <strong>Sponsorship is currently off</strong>
+            <p>
+              Gasless transfers are unavailable on {arcActiveChain.name}. You can still review a
+              regular transfer with its network fee.
+            </p>
+          </>
         )}
+        <p>Lumexa never switches to a fee-paying transfer automatically.</p>
       </div>
-      <form className="send-panel-section" onSubmit={prepare}>
-        <label className="send-address-field">
-          <input
-            aria-label="Recipient address"
-            placeholder="Recipient address (0x...)"
-            value={to}
-            disabled={busy || attempted || Boolean(review)}
-            onChange={(e) => setTo(e.target.value)}
-            required
-          />
-        </label>
-        <label className="send-amount-field">
-          <input
-            aria-label="Amount in USDC"
-            placeholder="Amount in USDC"
-            inputMode="decimal"
-            value={amount}
-            disabled={busy || attempted || Boolean(review)}
-            onChange={(e) => setAmount(e.target.value)}
-            required
-          />
-        </label>
-        {!review && (
-          <button className="button button-primary" disabled={!enabled || !connected || busy}>
-            Review sponsored transfer
-          </button>
-        )}
-      </form>
+      {enabled && (
+        <form className="send-panel-section" onSubmit={prepare}>
+          <label className="send-address-field">
+            <input
+              aria-label="Recipient address"
+              placeholder="Recipient address (0x...)"
+              value={to}
+              disabled={busy || attempted || Boolean(review)}
+              onChange={(e) => setTo(e.target.value)}
+              required
+            />
+          </label>
+          <label className="send-amount-field">
+            <input
+              aria-label="Amount in USDC"
+              placeholder="Amount in USDC"
+              inputMode="decimal"
+              value={amount}
+              disabled={busy || attempted || Boolean(review)}
+              onChange={(e) => setAmount(e.target.value)}
+              required
+            />
+          </label>
+          {!review && (
+            <button className="button button-primary" disabled={!enabled || !connected || busy}>
+              Review sponsored transfer
+            </button>
+          )}
+        </form>
+      )}
       {review && (
         <div className="send-panel-section">
           <h3>Review authorization</h3>
@@ -272,7 +291,7 @@ function GaslessTransfer({ wallet, initialTo, initialAmount }) {
       )}
       {message && <p role="status">{message}</p>}
       <Link href="/send" className="button button-secondary">
-        Use regular send instead (network fee applies)
+        Regular send · Network fee applies
       </Link>
     </section>
   );
@@ -281,28 +300,21 @@ function GaslessTransfer({ wallet, initialTo, initialAmount }) {
 export default function GaslessPage() {
   const router = useRouter();
   const wallet = useArcWalletSnapshot();
+  const ready = useReadyQuery(router);
   return (
     <>
       <Head>
         <title>Gasless transactions | Lumexa</title>
       </Head>
-      <AppShell walletSnapshot={wallet} onOpenAssistant={() => void router.push("/assistant")}>
-        <div className="wallet-workspace">
-          <WalletSidebar
-            activeView="gasless"
-            onSelect={(view) => void router.push(view === "dashboard" ? "/" : "/" + view)}
-            onReceive={() => void router.push("/receive")}
+      <AppShell walletSnapshot={wallet}>
+        {ready && (
+          <GaslessTransfer
+            key={JSON.stringify([wallet.address, router.query.to, router.query.amount])}
+            wallet={wallet}
+            initialTo={typeof router.query.to === "string" ? router.query.to : ""}
+            initialAmount={typeof router.query.amount === "string" ? router.query.amount : ""}
           />
-          <div className="wallet-main" id="wallet-content">
-            {router.isReady && (
-              <GaslessTransfer
-                wallet={wallet}
-                initialTo={typeof router.query.to === "string" ? router.query.to : ""}
-                initialAmount={typeof router.query.amount === "string" ? router.query.amount : ""}
-              />
-            )}
-          </div>
-        </div>
+        )}
       </AppShell>
     </>
   );
